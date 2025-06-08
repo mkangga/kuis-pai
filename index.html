@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif PAI Kelas 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F8F4E8; }
+        .quiz-container {
+            background-color: #FFFFFF;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .option-btn {
+            transition: background-color 0.3s, color 0.3s, transform 0.2s;
+        }
+        .option-btn:hover:not(:disabled) {
+            background-color: #A8C5D0;
+            color: white;
+            transform: translateY(-2px);
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+        .correct {
+            background-color: #6A8D73 !important;
+            color: white !important;
+            border-color: #6A8D73;
+        }
+        .incorrect {
+            background-color: #D4A59A !important;
+            color: white !important;
+            border-color: #D4A59A;
+        }
+        #feedback {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out, padding 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-[#F8F4E8] flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="quiz-container w-full max-w-2xl p-6 md:p-8">
+        <div id="start-screen">
+            <h1 class="text-2xl md:text-3xl font-bold text-center text-[#4A4A4A] mb-4">Kuis PAI Kelas 10 Semester 2</h1>
+            <p class="text-center text-gray-600 mb-6">Uji pemahamanmu tentang materi yang telah dipelajari. Setiap jawaban akan disertai pembahasan. Selamat mencoba!</p>
+            <button id="start-btn" class="w-full bg-[#6A8D73] text-white font-bold py-3 px-4 rounded-lg hover:bg-[#55715d] transition-colors">Mulai Kuis</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold text-[#4A4A4A]">Pertanyaan <span id="question-number"></span>/<span id="total-questions"></span></h2>
+                <div id="score-display" class="text-lg font-bold text-[#6A8D73]">Skor: <span id="score">0</span></div>
+            </div>
+            
+            <p id="question-text" class="text-xl font-semibold text-gray-800 mb-6 min-h-[6rem]"></p>
+            
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <!-- Opsi jawaban akan ditambahkan oleh JavaScript -->
+            </div>
+
+            <div id="feedback" class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <h3 id="feedback-title" class="font-bold text-lg mb-2"></h3>
+                <p id="feedback-text" class="text-gray-700"></p>
+            </div>
+
+            <button id="next-btn" class="w-full bg-[#88AB8E] text-white font-bold py-3 px-4 rounded-lg hover:bg-[#7a9980] transition-colors mt-6 hidden">Lanjut</button>
+        </div>
+        
+        <div id="result-screen" class="hidden text-center">
+            <h1 class="text-2xl md:text-3xl font-bold text-center text-[#4A4A4A] mb-4">Kuis Selesai!</h1>
+            <p class="text-xl text-gray-700 mb-2">Skor Akhir Anda:</p>
+            <p id="final-score" class="text-5xl font-bold text-[#6A8D73] mb-6"></p>
+            <p id="final-message" class="text-gray-600 mb-6"></p>
+            <button id="retry-btn" class="w-full bg-[#6A8D73] text-white font-bold py-3 px-4 rounded-lg hover:bg-[#55715d] transition-colors">Coba Lagi</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Menurut Q.S. Al-Isra' [17]: 32, mengapa kita tidak hanya dilarang berzina, tetapi juga 'mendekati zina'?",
+                options: ["Karena mendekati zina sudah dianggap sebagai dosa besar", "Karena perbuatan yang mendekati zina dapat menjadi pintu menuju perzinaan yang sebenarnya", "Karena zina hanya terjadi jika sudah ada niat mendekati", "Karena hukuman mendekati zina lebih ringan"],
+                answer: "Karena perbuatan yang mendekati zina dapat menjadi pintu menuju perzinaan yang sebenarnya",
+                explanation: "Frasa 'janganlah kamu mendekati zina' (وَلَا تَقْرَبُوا الزِّنٰى) memiliki makna yang mendalam. Islam menerapkan strategi pencegahan (preventif) dengan melarang segala perbuatan yang dapat menjadi sarana atau pintu menuju perzinaan, seperti khalwat (berduaan), pandangan syahwat, dan sentuhan tidak halal. Ini menunjukkan betapa seriusnya Islam dalam menjaga kehormatan."
+            },
+            {
+                question: "Seorang pemuda yang belum menikah melakukan zina. Menurut Q.S. An-Nur [24]: 2, hukuman apa yang ditetapkan baginya?",
+                options: ["Rajam (dilempari batu)", "Dera (cambuk) 100 kali", "Diusir dari kampung", "Denda sejumlah harta"],
+                answer: "Dera (cambuk) 100 kali",
+                explanation: "Q.S. An-Nur [24]: 2 secara spesifik menjelaskan hukuman bagi pezina 'ghairu muhshan' (yang belum pernah menikah), yaitu didera sebanyak 100 kali. Hukuman ini bertujuan memberikan efek jera bagi pelaku dan menjadi pelajaran bagi masyarakat."
+            },
+            {
+                question: "Sikap hati yang optimis dan penuh harap akan rahmat serta ampunan Allah, yang mendorong untuk terus berbuat baik disebut...",
+                options: ["Khauf", "Mahabbah", "Raja'", "Tawakal"],
+                answer: "Raja'",
+                explanation: "Raja' adalah harapan yang positif kepada Allah. Sikap ini memotivasi seorang Muslim untuk tidak pernah putus asa dari rahmat Allah, bahkan setelah berbuat dosa sekalipun, dan mendorongnya untuk terus berbuat kebaikan dengan penuh semangat."
+            },
+            {
+                question: "Seorang siswa belajar dengan giat untuk ujian, kemudian berdoa dan menyerahkan hasilnya kepada Allah. Sikap ini merupakan contoh penerapan dari...",
+                options: ["Mahabbah", "Tawakal", "Khauf", "Raja'"],
+                answer: "Tawakal",
+                explanation: "Tawakal yang benar adalah menyerahkan hasil akhir kepada Allah SETELAH melakukan ikhtiar (usaha) secara maksimal. Belajar giat adalah bentuk ikhtiar, sementara berdoa dan menyerahkan hasilnya adalah esensi dari tawakal."
+            },
+             {
+                question: "Ketika melihat teman mendapat nilai bagus, muncul perasaan benci dan berharap nilai teman tersebut jelek di kemudian hari. Sikap ini disebut...",
+                options: ["Ghadab", "Namimah", "Ghibah", "Hasad"],
+                answer: "Hasad",
+                explanation: "Hasad (dengki/iri hati) adalah perasaan tidak senang melihat nikmat pada orang lain dan berharap nikmat itu hilang. Sikap ini sangat berbahaya karena dapat 'memakan' amal kebaikan seperti api memakan kayu bakar."
+            },
+            {
+                question: "Rasulullah SAW mengajarkan, jika marah dalam posisi berdiri, maka segeralah duduk. Jika masih marah, maka berbaring. Apa hikmah dari anjuran ini?",
+                options: ["Agar terlihat lebih sopan", "Untuk mengulur waktu agar tidak jadi marah", "Posisi yang lebih rendah secara fisik dapat membantu meredam luapan emosi", "Agar tidak ada yang melihat saat sedang marah"],
+                answer: "Posisi yang lebih rendah secara fisik dapat membantu meredam luapan emosi",
+                explanation: "Mengubah posisi ke yang lebih rendah (dari berdiri ke duduk, atau duduk ke berbaring) adalah terapi profetik yang efektif. Secara psikologis dan fisik, posisi ini membantu menenangkan sistem saraf dan meredakan ketegangan, sehingga mencegah amarah meledak menjadi tindakan atau ucapan yang merusak."
+            },
+            {
+                question: "Manakah urutan prioritas yang paling tepat dalam Al-Kulliyatu Al-Khamsah menurut jumhur ulama?",
+                options: ["Jiwa, Akal, Agama, Harta, Keturunan", "Agama, Jiwa, Akal, Keturunan, Harta", "Harta, Keturunan, Akal, Jiwa, Agama", "Agama, Harta, Jiwa, Akal, Keturunan"],
+                answer: "Agama, Jiwa, Akal, Keturunan, Harta",
+                explanation: "Prioritas tertinggi adalah menjaga Agama (Hifzhu Ad-Din), karena inilah tujuan utama kehidupan. Kemudian diikuti menjaga Jiwa (Hifzhu An-Nafs), Akal (Hifzhu Al-'Aql), Keturunan (Hifzhu An-Nasl), dan terakhir Harta (Hifzhu Al-Mal). Urutan ini menjadi panduan dalam mengambil keputusan ketika terjadi benturan kepentingan."
+            },
+            {
+                question: "Larangan mengonsumsi minuman keras (khamr) dan narkoba dalam Islam adalah bentuk penjagaan terhadap pilar...",
+                options: ["Hifzhu Ad-Din (Menjaga Agama)", "Hifzhu An-Nafs (Menjaga Jiwa)", "Hifzhu Al-Mal (Menjaga Harta)", "Hifzhu Al-'Aql (Menjaga Akal)"],
+                answer: "Hifzhu Al-'Aql (Menjaga Akal)",
+                explanation: "Khamr dan narkoba secara langsung merusak fungsi akal dan menghilangkan kesadaran. Larangan keras terhadap keduanya adalah bukti nyata bahwa Islam sangat melindungi anugerah akal, yang membedakan manusia dari makhluk lain."
+            },
+            {
+                question: "Strategi dakwah Sunan Kudus yang sangat terkenal untuk menarik simpati masyarakat Hindu adalah...",
+                options: ["Menggunakan pertunjukan wayang kulit", "Melarang penyembelihan sapi untuk menghormati umat Hindu", "Menciptakan tembang Lir-ilir", "Mendirikan pesantren sebagai pusat pendidikan"],
+                answer: "Melarang penyembelihan sapi untuk menghormati umat Hindu",
+                explanation: "Dengan melarang penyembelihan sapi (hewan yang disucikan umat Hindu), Sunan Kudus menunjukkan sikap toleransi dan kearifan yang luar biasa. Pendekatan ini berhasil mengambil hati masyarakat, sehingga mereka lebih terbuka untuk menerima ajaran Islam. Ini adalah contoh dakwah bil hikmah yang sangat efektif."
+            },
+            {
+                question: "Ajaran 'Moh Limo' (tidak berjudi, tidak mabuk, tidak mencuri, tidak candu, tidak zina) dipopulerkan oleh...",
+                options: ["Sunan Kalijaga", "Sunan Gresik", "Sunan Ampel", "Sunan Gunung Jati"],
+                answer: "Sunan Ampel",
+                explanation: "'Moh Limo' adalah ajaran moral praktis dari Sunan Ampel. Ajaran ini sangat relevan untuk memperbaiki kerusakan moral di masyarakat pada waktu itu dan tetap aktual hingga sekarang, karena menyentuh lima penyakit masyarakat yang mendasar."
+            },
+            {
+                question: "Zina yang dilakukan oleh seseorang yang sudah atau pernah menikah secara sah (suami/istri/duda/janda) disebut...",
+                options: ["Zina Ghairu Muhshan", "Zina Ain", "Zina Qalbi", "Zina Muhshan"],
+                answer: "Zina Muhshan",
+                explanation: "Islam membedakan status pelaku zina. Zina Muhshan adalah yang dilakukan oleh orang yang telah memiliki ikatan pernikahan, dan hukumannya lebih berat (rajam) dibandingkan Zina Ghairu Muhshan (belum menikah) yang hukumannya adalah dera 100 kali. Ini menunjukkan perlindungan Islam terhadap institusi pernikahan."
+            },
+            {
+                question: "Menurut Q.S. Ali Imran [3]: 31, apa bukti nyata cinta (Mahabbah) seorang hamba kepada Allah?",
+                options: ["Selalu merasa takut akan azab-Nya", "Menginfakkan seluruh hartanya", "Mengikuti ajaran Rasulullah SAW", "Berpuasa setiap hari"],
+                answer: "Mengikuti ajaran Rasulullah SAW",
+                explanation: "Ayat tersebut menyatakan, 'Jika kamu (benar-benar) mencintai Allah, ikutilah aku (Muhammad), niscaya Allah mengasihi dan mengampuni dosa-dosamu.' Ini menegaskan bahwa ketaatan dan meneladani sunnah Rasulullah SAW adalah manifestasi sejati dari cinta kepada Allah."
+            },
+            {
+                question: "Ibarat dua sayap bagi seekor burung, dua sikap hati yang harus seimbang agar iman bisa 'terbang' menuju ridha Allah adalah...",
+                options: ["Mahabbah dan Tawakal", "Khauf dan Raja'", "Sabar dan Syukur", "Ikhtiar dan Doa"],
+                answer: "Khauf dan Raja'",
+                explanation: "Khauf (takut) berfungsi sebagai rem dari perbuatan maksiat, sementara Raja' (harap) berfungsi sebagai motor penggerak untuk berbuat baik. Keseimbangan keduanya membuat seorang Muslim tidak pesimis dan juga tidak lalai."
+            },
+            {
+                question: "Perasaan ingin memiliki nikmat seperti orang lain tanpa berharap nikmat itu hilang darinya, dan justru memotivasi diri untuk lebih baik, adalah sifat terpuji yang disebut...",
+                options: ["Hasad", "Ujub", "Ghibthah", "Riya'"],
+                answer: "Ghibthah",
+                explanation: "Ghibthah adalah 'iri' yang positif dan diperbolehkan. Ini berbeda dengan Hasad (dengki) yang berharap nikmat orang lain hilang. Ghibthah mendorong persaingan sehat dalam kebaikan (fastabiqul khairat)."
+            },
+            {
+                question: "Menjaga lisan dari menyebarkan berita yang belum tentu benar untuk merusak hubungan pertemanan adalah cara menghindari akhlak mazmumah yaitu...",
+                options: ["Ghibah", "Fitnah", "Hasad", "Namimah"],
+                answer: "Namimah",
+                explanation: "Namimah adalah adu domba, yaitu memindahkan perkataan dari satu orang ke orang lain dengan tujuan merusak hubungan mereka. Cara menghindarinya adalah dengan menjaga lisan dan melakukan tabayyun (klarifikasi) sebelum menyebarkan berita."
+            },
+            {
+                question: "Kewajiban menuntut ilmu dan larangan menyebarkan berita bohong (hoax) sangat relevan dengan salah satu pilar Al-Kulliyatu Al-Khamsah, yaitu...",
+                options: ["Hifzhu Ad-Din (Menjaga Agama)", "Hifzhu An-Nafs (Menjaga Jiwa)", "Hifzhu Al-'Aql (Menjaga Akal)", "Hifzhu An-Nasl (Menjaga Keturunan)"],
+                answer: "Hifzhu Al-'Aql (Menjaga Akal)",
+                explanation: "Menuntut ilmu dapat mengasah dan mengembangkan potensi akal, sementara berita bohong dapat merusak dan menyesatkan pemikiran. Oleh karena itu, keduanya sangat berkaitan erat dengan prinsip menjaga akal (Hifzhu Al-'Aql)."
+            },
+            {
+                question: "Mematuhi peraturan lalu lintas saat berkendara di jalan raya adalah contoh penerapan dari...",
+                options: ["Hifzhu Al-Mal (Menjaga Harta)", "Hifzhu An-Nafs (Menjaga Jiwa)", "Hifzhu Ad-Din (Menjaga Agama)", "Hifzhu An-Nasl (Menjaga Keturunan)"],
+                answer: "Hifzhu An-Nafs (Menjaga Jiwa)",
+                explanation: "Peraturan lalu lintas dibuat untuk menjaga keselamatan pengguna jalan. Mematuhinya adalah bentuk ikhtiar untuk melindungi diri sendiri dan orang lain dari kecelakaan yang dapat membahayakan atau menghilangkan nyawa, yang merupakan implementasi dari Hifzhu An-Nafs."
+            },
+            {
+                question: "Wali Songo yang sangat piawai menggunakan media seni dan budaya seperti wayang kulit dan tembang 'Lir-Ilir' untuk berdakwah adalah...",
+                options: ["Sunan Ampel", "Sunan Kudus", "Sunan Gresik", "Sunan Kalijaga"],
+                answer: "Sunan Kalijaga",
+                explanation: "Sunan Kalijaga dikenal sebagai 'arsitek' dakwah kultural. Beliau memahami psikologi masyarakat Jawa dan menggunakan media yang mereka gemari (wayang, gamelan, tembang) untuk menyisipkan ajaran Islam secara halus dan mudah diterima."
+            },
+            {
+                question: "Salah satu peninggalan Wali Songo yang menunjukkan adanya akulturasi budaya Islam dengan Hindu-Buddha adalah...",
+                options: ["Ajaran Moh Limo", "Masjid Agung Demak", "Menara Masjid Kudus", "Pesantren Ampel Denta"],
+                answer: "Menara Masjid Kudus",
+                explanation: "Menara Masjid Kudus memiliki arsitektur yang unik, menyerupai candi atau bangunan suci Hindu. Ini adalah bukti nyata strategi dakwah Sunan Kudus yang sangat toleran dan melakukan akulturasi budaya untuk menarik simpati masyarakat setempat."
+            },
+            {
+                question: "Satu-satunya Wali Songo yang juga berperan sebagai kepala pemerintahan (Sultan) dan menyebarkan Islam melalui jalur politik di Cirebon dan Banten adalah...",
+                options: ["Sunan Giri", "Sunan Gunung Jati", "Sunan Bonang", "Sunan Muria"],
+                answer: "Sunan Gunung Jati",
+                explanation: "Sunan Gunung Jati (Syarif Hidayatullah) memiliki peran ganda sebagai ulama dan umara (pemimpin). Beliau menggunakan kekuasaannya sebagai Sultan Cirebon untuk menyebarkan dan memperkuat ajaran Islam di wilayah Jawa Barat, menunjukkan bahwa dakwah juga bisa dilakukan melalui jalur struktural dan politik."
+            }
+        ];
+
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const retryBtn = document.getElementById('retry-btn');
+        
+        const questionNumberEl = document.getElementById('question-number');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const scoreEl = document.getElementById('score');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback');
+        const feedbackTitleEl = document.getElementById('feedback-title');
+        const feedbackTextEl = document.getElementById('feedback-text');
+        const finalScoreEl = document.getElementById('final-score');
+        const finalMessageEl = document.getElementById('final-message');
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            scoreEl.textContent = score;
+            totalQuestionsEl.textContent = quizData.length;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionNumberEl.textContent = currentQuestionIndex + 1;
+            questionTextEl.textContent = currentQuestion.question;
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerText = option;
+                button.classList.add('option-btn', 'w-full', 'p-4', 'border-2', 'border-gray-300', 'rounded-lg', 'text-left', 'hover:bg-gray-100');
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextBtn.classList.add('hidden');
+            feedbackEl.style.maxHeight = null;
+            feedbackEl.style.padding = '0';
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const correct = selectedBtn.innerText === quizData[currentQuestionIndex].answer;
+            
+            if (correct) {
+                score++;
+                scoreEl.textContent = score;
+                feedbackTitleEl.textContent = "Jawaban Benar!";
+                feedbackTitleEl.className = 'font-bold text-lg mb-2 text-green-700';
+            } else {
+                feedbackTitleEl.textContent = "Jawaban Salah!";
+                feedbackTitleEl.className = 'font-bold text-lg mb-2 text-red-700';
+            }
+
+            feedbackTextEl.textContent = quizData[currentQuestionIndex].explanation;
+            feedbackEl.style.padding = '1rem';
+            feedbackEl.style.maxHeight = feedbackEl.scrollHeight + "px";
+
+            Array.from(optionsContainer.children).forEach(button => {
+                if (button.innerText === quizData[currentQuestionIndex].answer) {
+                    button.classList.add('correct');
+                } else {
+                     button.classList.add('incorrect');
+                }
+                button.disabled = true;
+            });
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            const scorePercentage = Math.round((score / quizData.length) * 100);
+            finalScoreEl.textContent = `${scorePercentage}%`;
+
+            let message = "";
+            if (scorePercentage === 100) {
+                message = "Luar biasa! Pemahaman Anda sangat mendalam.";
+            } else if (scorePercentage >= 70) {
+                message = "Bagus! Anda sudah memahami sebagian besar materi.";
+            } else if (scorePercentage >= 50) {
+                message = "Tidak buruk! Coba pelajari lagi materi yang belum dikuasai.";
+            } else {
+                message = "Jangan menyerah! Coba lagi untuk meningkatkan pemahamanmu.";
+            }
+            finalMessageEl.textContent = message;
+        }
+
+        function handleNextButton() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', handleNextButton);
+        retryBtn.addEventListener('click', startQuiz);
+    </script>
+</body>
+</html>
